@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: disktrace
+      POSTGRES_USER: disktrace
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your local .env}
+    volumes: ["postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U disktrace"]
+      interval: 5s
+      retries: 15
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["redis:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+  api:
+    build: .
+    environment: &environment
+      APP_ENV: ${APP_ENV:-production}
+      DATABASE_URL: postgresql+psycopg://disktrace:${POSTGRES_PASSWORD}@postgres/disktrace
+      REDIS_URL: redis://redis:6379/0
+      STORAGE_ROOT: /evidence
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://127.0.0.1:5173}
+    ports: ["127.0.0.1:8001:8000"]
+    volumes: ["evidence:/evidence"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  worker:
+    build: .
+    command: ["python", "-m", "backend.worker"]
+    environment: *environment
+    volumes: ["evidence:/evidence"]
+    depends_on:
+      api: {condition: service_started}
+volumes:
+  postgres:
+  redis:
+  evidence:
