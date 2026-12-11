@@ -3,6 +3,15 @@
 DiskTrace is a local digital forensics workspace for examining authorized disk images. It reads source images through The Sleuth Kit and stores recovered files, findings, and reports separately.
 
 **Created by [BakarCipher](https://www.linkedin.com/in/bakarcipher/)**
+## 🖥️ Application Preview
+
+![BakarCipher DiskTrace Application Preview](./application-preview.png)
+
+**BakarCipher DiskTrace — Digital Forensics and Disk Investigation Platform**
+
+---
+
+
 
 ## Features
 
